@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>nHentai+</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-[#0f0f0f] text-neutral-100 min-h-screen flex flex-col font-sans selection:bg-[#ed2553] selection:text-white">
+
+  <header class="bg-[#1b1b1b] border-b border-[#2c2c2c] sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-3 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+
+      <!-- Left: Brand + Primary Navigation -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button id="btn-home" type="button" class="flex items-center gap-2 font-bold text-lg tracking-tight cursor-pointer pr-1">
+          <span class="bg-[#ed2553] text-white px-2 py-0.5 rounded font-black text-base leading-none">n</span>
+          <span class="hidden sm:inline text-white">Hentai<span class="text-[#ed2553]">+</span></span>
+        </button>
+
+        <nav class="flex items-center gap-1 text-sm font-medium">
+          <button id="nav-galleries" type="button" class="px-2.5 py-1.5 rounded hover:bg-[#2a2a2a] text-neutral-200 cursor-pointer">Browse</button>
+          <button id="nav-following" type="button" class="px-2.5 py-1.5 rounded hover:bg-[#2a2a2a] text-neutral-200 flex items-center gap-1.5 cursor-pointer">
+            Following
+            <span id="badge-new-total" class="hidden bg-[#ed2553] text-white text-[11px] font-bold px-1.5 py-0.2 rounded-full">0</span>
+          </button>
+          <button id="nav-favorites" type="button" class="px-2.5 py-1.5 rounded hover:bg-[#2a2a2a] text-neutral-200 cursor-pointer">Favorites</button>
+          <a href="/cbz.html" class="px-2.5 py-1.5 rounded hover:bg-[#2a2a2a] text-neutral-200">Library</a>
+
+          <!-- Explore Dropdown -->
+          <div class="relative" data-dropdown>
+            <button id="btn-explore-menu" type="button" class="px-2.5 py-1.5 rounded hover:bg-[#2a2a2a] text-neutral-300 flex items-center gap-1 cursor-pointer">
+              <span>Explore</span>
+              <span class="text-[10px] opacity-70">▾</span>
+            </button>
+            <div id="menu-explore" class="hidden absolute left-0 mt-1.5 w-52 bg-[#222222] border border-[#353535] rounded-lg shadow-xl py-1.5 z-50 text-sm">
+              <button id="btn-open-reverse" type="button" class="w-full text-left px-3.5 py-2 hover:bg-[#ed2553] hover:text-white flex items-center gap-2 cursor-pointer">
+                <span>🔍</span><span>Reverse Image Search</span>
+              </button>
+              <button id="btn-random" type="button" class="w-full text-left px-3.5 py-2 hover:bg-[#2e2e2e] flex items-center gap-2 cursor-pointer">
+                <span>🎲</span><span>Random Gallery</span>
+              </button>
+              <div class="my-1 border-t border-[#333]"></div>
+              <button id="btn-pop-today" type="button" class="w-full text-left px-3.5 py-2 hover:bg-[#2e2e2e] text-neutral-300 cursor-pointer">Popular Today</button>
+              <button id="btn-pop-week" type="button" class="w-full text-left px-3.5 py-2 hover:bg-[#2e2e2e] text-neutral-300 cursor-pointer">Popular This Week</button>
+              <button id="btn-pop-month" type="button" class="w-full text-left px-3.5 py-2 hover:bg-[#2e2e2e] text-neutral-300 cursor-pointer">Popular This Month</button>
+            </div>
+          </div>
+        </nav>
+      </div>
+
+      <!-- Right: Search Bar + Filter & View Dropdowns -->
+      <div class="flex flex-wrap items-center gap-2 flex-1 justify-end min-w-[260px]">
+        <div id="search-box-wrap" class="relative flex-1 max-w-md">
+          <form id="search-form" class="flex items-center w-full bg-[#121212] border border-[#333] focus-within:border-[#ed2553] rounded-md overflow-hidden">
+            <input
+              id="search-input"
+              type="text"
+              autocomplete="off"
+              placeholder="Search tags, artists, titles, or #code..."
+              class="w-full bg-transparent px-3 py-1.5 text-sm text-white placeholder-neutral-500 focus:outline-none"
+            />
+            <button id="btn-search-camera" type="button" title="Reverse Image Search"
+              class="px-2.5 py-1.5 text-neutral-400 hover:text-white hover:bg-[#262626] cursor-pointer text-sm">
+              📷
+            </button>
+            <button type="submit" class="bg-[#ed2553] hover:bg-[#d61f49] text-white font-semibold px-3.5 py-1.5 text-sm cursor-pointer">
+              Search
+            </button>
+          </form>
+          <div id="search-dropdown" class="hidden absolute left-0 right-0 mt-1 bg-[#1e1e1e] border border-[#353535] rounded-lg shadow-2xl overflow-hidden z-50 max-h-[70vh] overflow-y-auto text-xs"></div>
+        </div>
+
+        <!-- Filter Dropdown -->
+        <div class="relative" data-dropdown>
+          <button id="btn-filter-menu" type="button"
+            class="px-3 py-1.5 bg-[#252525] hover:bg-[#303030] border border-[#363636] rounded-md text-xs sm:text-sm text-neutral-200 flex items-center gap-1.5 cursor-pointer">
+            <span>Filter</span>
+            <span class="text-[10px] opacity-70">▾</span>
+          </button>
+          <div id="menu-filter" class="hidden absolute right-0 mt-1.5 w-60 bg-[#222222] border border-[#353535] rounded-lg shadow-xl p-3 z-50 space-y-3 text-xs">
+            <label class="block space-y-1">
+              <span class="text-neutral-400 font-medium">Sort By</span>
+              <select id="setting-sort" class="w-full bg-[#141414] border border-[#383838] rounded px-2.5 py-1.5 text-neutral-100 outline-none focus:border-[#ed2553]">
+                <option value="date">Newest</option>
+                <option value="popular">Popular (All Time)</option>
+                <option value="popular-month">Popular This Month</option>
+                <option value="popular-week">Popular This Week</option>
+                <option value="popular-today">Popular Today</option>
+              </select>
+            </label>
+            <label class="block space-y-1">
+              <span class="text-neutral-400 font-medium">Language</span>
+              <select id="setting-lang" class="w-full bg-[#141414] border border-[#383838] rounded px-2.5 py-1.5 text-neutral-100 outline-none focus:border-[#ed2553]">
+                <option value="">All Languages</option>
+                <option value="english">English</option>
+                <option value="japanese">Japanese</option>
+                <option value="chinese">Chinese</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <!-- View & Reader Settings Dropdown -->
+        <div class="relative" data-dropdown>
+          <button id="btn-settings-menu" type="button"
+            class="px-3 py-1.5 bg-[#252525] hover:bg-[#303030] border border-[#363636] rounded-md text-xs sm:text-sm text-neutral-200 flex items-center gap-1.5 cursor-pointer">
+            <span>⚙</span>
+            <span class="hidden sm:inline">View</span>
+            <span class="text-[10px] opacity-70">▾</span>
+          </button>
+          <div id="menu-settings" class="hidden absolute right-0 mt-1.5 w-64 bg-[#222222] border border-[#353535] rounded-lg shadow-xl p-3.5 z-50 space-y-3 text-xs">
+            <label class="block space-y-1">
+              <span class="text-neutral-400 font-medium">Reader Mode</span>
+              <select id="setting-reader-mode" class="w-full bg-[#141414] border border-[#383838] rounded px-2.5 py-1.5 text-neutral-100 outline-none focus:border-[#ed2553]">
+                <option value="strip">Long Strip (Scroll)</option>
+                <option value="single">Single Page (Click / Arrows)</option>
+              </select>
+            </label>
+
+            <label class="block space-y-1">
+              <span class="text-neutral-400 font-medium">Reader Resolution</span>
+              <select id="setting-resolution" class="w-full bg-[#141414] border border-[#383838] rounded px-2.5 py-1.5 text-neutral-100 outline-none focus:border-[#ed2553] disabled:opacity-40">
+                <option value="sample">Sample (Lightweight)</option>
+                <option value="25">25% (WebP)</option>
+                <option value="50">50% (WebP)</option>
+                <option value="75">75% (WebP)</option>
+                <option value="100">100% Original</option>
+              </select>
+            </label>
+
+            <div class="pt-1 space-y-2 border-t border-[#333]">
+              <label class="flex items-center justify-between cursor-pointer">
+                <span class="text-neutral-200">Always Original (100%)</span>
+                <input id="setting-always-original" type="checkbox" class="accent-[#ed2553] cursor-pointer" />
+              </label>
+              <label class="flex items-center justify-between cursor-pointer">
+                <span class="text-neutral-200">Infinite Scroll Grid</span>
+                <input id="setting-infinite" type="checkbox" class="accent-[#ed2553] cursor-pointer" />
+              </label>
+              <label class="flex items-center justify-between cursor-pointer" title="Mirror favorite/unfavorite actions to your nHentai account">
+                <span class="text-neutral-200">Sync Favorites to nHentai</span>
+                <input id="setting-sync-remote" type="checkbox" class="accent-[#ed2553] cursor-pointer" />
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <main id="app-main" class="max-w-7xl w-full mx-auto px-3 py-4 flex-1"></main>
+  <div id="modal-root"></div>
+
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>

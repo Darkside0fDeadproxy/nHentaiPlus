@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>nHentai+ CBZ Library & Reader</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #0f0f0f; color: #f1f1f1; }
+    a, button, select, input { font-family: inherit; }
+    .topbar { position: sticky; top: 0; z-index: 30; background: #1b1b1b; border-bottom: 1px solid #2d2d2d; padding: 10px 14px; }
+    .topbar-inner { max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 17px; color: #fff; text-decoration: none; }
+    .brand-badge { background: #ed2553; color: #fff; padding: 2px 7px; border-radius: 5px; font-size: 14px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn { background: #262626; color: #eee; border: 1px solid #383838; padding: 7px 12px; border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
+    .btn:hover { background: #333; }
+    .btn-red { background: #ed2553; border-color: #ed2553; color: #fff; }
+    .btn-red:hover { background: #d61f49; }
+    .input, .select { background: #121212; color: #fff; border: 1px solid #343434; padding: 7px 10px; border-radius: 7px; font-size: 13px; outline: none; }
+    .input:focus, .select:focus { border-color: #ed2553; }
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 14px; }
+    .wifi-box { background: #181818; border: 1px solid #2e2e2e; border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; font-size: 12px; color: #bbb; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+    .wifi-url { color: #ff6b8d; font-weight: 700; word-break: break-all; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 12px; }
+    .card { background: #1a1a1a; border: 1px solid #2b2b2b; border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; transition: border-color .15s; }
+    .card:hover { border-color: #ed2553; }
+    .cover-wrap { position: relative; aspect-ratio: 5 / 7; background: #111; cursor: pointer; overflow: hidden; }
+    .cover-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .badge-pages { position: absolute; bottom: 6px; right: 6px; background: rgba(0,0,0,.78); color: #eee; font-size: 11px; padding: 2px 6px; border-radius: 4px; }
+    .card-body { padding: 8px 10px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
+    .card-title { font-size: 12px; font-weight: 600; color: #f5f5f5; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; }
+    .card-meta { font-size: 11px; color: #9a9a9a; display: flex; justify-content: space-between; align-items: center; gap: 4px; margin-top: auto; }
+    .artist-tag { color: #ff7c9b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .reader-bar { background: #191919; border: 1px solid #2d2d2d; border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+    .strip-box { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
+    .strip-page { position: relative; background: #141414; border-radius: 6px; overflow: hidden; }
+    .strip-page img { width: 100%; height: auto; display: block; }
+    .page-num { position: absolute; top: 8px; left: 8px; background: rgba(0,0,0,.72); color: #ddd; font-size: 11px; padding: 2px 7px; border-radius: 4px; }
+    .single-box { max-width: 960px; margin: 0 auto; text-align: center; }
+    .single-stage { background: #080808; border: 1px solid #252525; border-radius: 8px; padding: 4px; cursor: pointer; user-select: none; }
+    .single-stage img { max-height: 84vh; max-width: 100%; width: auto; object-fit: contain; display: block; margin: 0 auto; }
+    .hidden { display: none !important; }
+    @media (max-width: 600px) { .grid { grid-template-columns: repeat(2, 1fr); gap: 9px; } .wrap { padding: 10px; } }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="row">
+      <a href="/" class="brand"><span class="brand-badge">n</span><span>CBZ Library</span></a>
+      <button id="btn-back-lib" class="btn hidden">← Library</button>
+    </div>
+
+    <div class="row">
+      <label class="btn" title="Open a local .cbz file from your device storage">
+        📂 Open .CBZ
+        <input id="local-file-input" type="file" accept=".cbz,.zip" class="hidden" />
+      </label>
+      <a id="btn-save-all" href="/api/library/download-all" class="btn btn-red" title="Download all comics bundled in 1 ZIP organized by artist folder">
+        ⬇ Save All to Phone
+      </a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="view-library">
+    <div id="wifi-banner" class="wifi-box hidden"></div>
+
+    <div class="row" style="margin-bottom: 14px;">
+      <input id="filter-q" type="text" placeholder="Search title or artist..." class="input" style="flex: 1; min-width: 180px;" />
+      <select id="filter-artist" class="select">
+        <option value="">All Artists</option>
+      </select>
+      <button id="btn-refresh" class="btn">↻ Refresh</button>
+    </div>
+
+    <div id="lib-grid" class="grid"></div>
+  </div>
+
+  <div id="view-reader" class="hidden">
+    <div class="reader-bar">
+      <div style="min-width: 180px; flex: 1;">
+        <div id="reader-title" style="font-weight: 700; font-size: 14px;"></div>
+        <div id="reader-sub" style="font-size: 12px; color: #999;"></div>
+      </div>
+      <div class="row">
+        <select id="reader-mode" class="select">
+          <option value="strip">Long Strip (Scroll)</option>
+          <option value="single">Single Page (Tap)</option>
+        </select>
+        <a id="reader-save-btn" href="#" class="btn btn-red">⬇ Save to Phone</a>
+      </div>
+    </div>
+    <div id="reader-body"></div>
+  </div>
+</main>
+
+<script>
+  let allComics = [];
+  let lanInfo = { ips: [], port: 8001 };
+  let activeReader = null;
+  let readerMode = localStorage.getItem('nh_cbz_mode') || 'strip';
+  let singleIdx = 0;
+  let localBlobUrls = [];
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+
+  $('reader-mode').value = readerMode;
+  $('reader-mode').addEventListener('change', () => {
+    readerMode = $('reader-mode').value;
+    localStorage.setItem('nh_cbz_mode', readerMode);
+    if (activeReader) renderReaderPages();
+  });
+
+  function cleanupLocalBlobs() {
+    localBlobUrls.forEach(u => URL.revokeObjectURL(u));
+    localBlobUrls = [];
+  }
+
+  function showLibrary() {
+    cleanupLocalBlobs();
+    activeReader = null;
+    $('view-reader').classList.add('hidden');
+    $('btn-back-lib').classList.add('hidden');
+    $('view-library').classList.remove('hidden');
+    window.scrollTo(0, 0);
+  }
+  $('btn-back-lib').addEventListener('click', showLibrary);
+
+  async function loadLibrary() {
+    $('lib-grid').innerHTML = '<div style="color:#888; padding:20px;">Loading CBZ library...</div>';
+    try {
+      const res = await fetch('/api/library/list');
+      const data = await res.json();
+      allComics = data.comics || [];
+      lanInfo = { ips: data.lan_ips || [], port: data.port || 8001 };
+
+      if (lanInfo.ips.length) {
+        const urls = lanInfo.ips.map(ip => `<span class="wifi-url">http://${esc(ip)}:${lanInfo.port}/cbz.html</span>`).join(' &nbsp;|&nbsp; ');
+        $('wifi-banner').innerHTML = `
+          <div>📱 <b>Open on Phone (Same Wi-Fi):</b> ${urls}</div>
+          <div style="color:#888;">Click <b>Save All to Phone</b> to download 1 ZIP grouped by artist folders, then extract it into your phone's comic directory.</div>
+        `;
+        $('wifi-banner').classList.remove('hidden');
+      }
+
+      const sel = $('filter-artist');
+      const prev = sel.value;
+      sel.innerHTML = `<option value="">All Artists (${allComics.length})</option>` +
+        (data.artists || []).map(([name, cnt]) => {
+          const val = name === 'Other' ? '_root_' : name;
+          return `<option value="${esc(val)}">${esc(name)} (${cnt})</option>`;
+        }).join('');
+      sel.value = prev;
+      renderGrid();
+    } catch (err) {
+      $('lib-grid').innerHTML = `<div style="color:#f87171;">Server unreachable (${esc(err.message)}). You can still use <b>📂 Open .CBZ</b> above to read local files.</div>`;
+    }
+  }
+
+  function renderGrid() {
+    const q = $('filter-q').value.trim().toLowerCase();
+    const art = $('filter-artist').value;
+
+    const saveAllBtn = $('btn-save-all');
+    if (art) {
+      saveAllBtn.href = `/api/library/download-all?artist=${encodeURIComponent(art)}`;
+      saveAllBtn.textContent = `⬇ Save All (${art === '_root_' ? 'Other' : art})`;
+    } else {
+      saveAllBtn.href = '/api/library/download-all';
+      saveAllBtn.textContent = '⬇ Save All to Phone';
+    }
+
+    const filtered = allComics.filter(c => {
+      if (art && c.artist !== art) return false;
+      if (q && !c.title.toLowerCase().includes(q) && !c.artist.toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      $('lib-grid').innerHTML = '<div style="color:#777; grid-column:1/-1; padding:30px; text-align:center; border:1px dashed #333; border-radius:10px;">No .CBZ files found in the Download folder.</div>';
+      return;
+    }
+
+    $('lib-grid').innerHTML = filtered.map(c => {
+      const qs = `artist=${encodeURIComponent(c.artist)}&file=${encodeURIComponent(c.file)}`;
+      return `
+        <div class="card">
+          <div class="cover-wrap" onclick="openRemoteComic('${esc(c.artist)}','${esc(c.file)}')">
+            <img src="/api/library/page?${qs}&idx=0" loading="lazy" />
+            <span class="badge-pages">${c.pages}p</span>
+          </div>
+          <div class="card-body">
+            <div class="card-title" onclick="openRemoteComic('${esc(c.artist)}','${esc(c.file)}')">${esc(c.title)}</div>
+            <div class="card-meta">
+              <span class="artist-tag">${esc(c.artist === '_root_' ? 'Other' : c.artist)} • ${c.size_mb}MB</span>
+              <a href="/api/library/download?${qs}" download="${esc(c.file)}" class="btn" style="padding:3px 7px; font-size:11px;">⬇</a>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  window.openRemoteComic = function (artist, file) {
+    const item = allComics.find(c => c.artist === artist && c.file === file);
+    if (!item) return;
+    const qs = `artist=${encodeURIComponent(artist)}&file=${encodeURIComponent(file)}`;
+    const urls = Array.from({ length: item.pages }, (_, i) => `/api/library/page?${qs}&idx=${i}`);
+    activeReader = {
+      title: item.title,
+      sub: `${item.artist === '_root_' ? 'Other' : item.artist} • ${item.pages} pages • ${item.size_mb} MB`,
+      urls,
+      downloadUrl: `/api/library/download?${qs}`,
+      fileName: item.file
+    };
+    singleIdx = 0;
+    openReaderUI();
+  };
+
+  function openReaderUI() {
+    $('view-library').classList.add('hidden');
+    $('view-reader').classList.remove('hidden');
+    $('btn-back-lib').classList.remove('hidden');
+    $('reader-title').textContent = activeReader.title;
+    $('reader-sub').textContent = activeReader.sub;
+
+    const saveBtn = $('reader-save-btn');
+    if (activeReader.downloadUrl) {
+      saveBtn.classList.remove('hidden');
+      saveBtn.href = activeReader.downloadUrl;
+      saveBtn.setAttribute('download', activeReader.fileName || 'comic.cbz');
+    } else {
+      saveBtn.classList.add('hidden');
+    }
+    window.scrollTo(0, 0);
+    renderReaderPages();
+  }
+
+  function renderReaderPages() {
+    if (!activeReader) return;
+    const urls = activeReader.urls;
+    const body = $('reader-body');
+
+    if (readerMode === 'single') {
+      singleIdx = Math.max(0, Math.min(singleIdx, urls.length - 1));
+      if (urls[singleIdx + 1]) { const pre = new Image(); pre.src = urls[singleIdx + 1]; }
+
+      body.innerHTML = `
+        <div class="single-box">
+          <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+            <button class="btn" onclick="stepSingle(-1)" ${singleIdx <= 0 ? 'disabled' : ''}>« Prev</button>
+            <select class="select" onchange="jumpSingle(this.value)">
+              ${urls.map((_, i) => `<option value="${i}" ${i === singleIdx ? 'selected' : ''}>Page ${i + 1} / ${urls.length}</option>`).join('')}
+            </select>
+            <button class="btn" onclick="stepSingle(1)" ${singleIdx >= urls.length - 1 ? 'disabled' : ''}>Next »</button>
+          </div>
+          <div id="single-stage" class="single-stage">
+            <img src="${urls[singleIdx]}" />
+          </div>
+        </div>
+      `;
+      $('single-stage').addEventListener('click', (e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        stepSingle(e.clientX - r.left < r.width * 0.35 ? -1 : 1);
+      });
+    } else {
+      body.innerHTML = `
+        <div class="strip-box">
+          ${urls.map((u, i) => `
+            <div class="strip-page">
+              <img src="${u}" loading="lazy" />
+              <span class="page-num">${i + 1} / ${urls.length}</span>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+  }
+
+  window.stepSingle = function (delta) {
+    if (!activeReader) return;
+    const next = singleIdx + delta;
+    if (next >= 0 && next < activeReader.urls.length) {
+      singleIdx = next;
+      renderReaderPages();
+      window.scrollTo(0, 0);
+    }
+  };
+  window.jumpSingle = function (val) {
+    singleIdx = Number(val) || 0;
+    renderReaderPages();
+  };
+
+  document.addEventListener('keydown', (e) => {
+    if (!activeReader || readerMode !== 'single') return;
+    if (e.key === 'ArrowLeft') stepSingle(-1);
+    if (e.key === 'ArrowRight') stepSingle(1);
+  });
+
+  // Pure-JS local .cbz/.zip reader using browser File.slice() and DecompressionStream
+  $('local-file-input').addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    cleanupLocalBlobs();
+    $('reader-body').innerHTML = '<div style="padding:30px; text-align:center; color:#aaa;">Reading local .CBZ file...</div>';
+    $('view-library').classList.add('hidden');
+    $('view-reader').classList.remove('hidden');
+    $('btn-back-lib').classList.remove('hidden');
+
+    try {
+      const tailStart = Math.max(0, file.size - 65557);
+      const tailBuf = await file.slice(tailStart, file.size).arrayBuffer();
+      const tv = new DataView(tailBuf);
+      let eocd = -1;
+      for (let i = tailBuf.byteLength - 22; i >= 0; i--) {
+        if (tv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+      }
+      if (eocd === -1) throw new Error('Invalid ZIP/CBZ file format');
+
+      const total = tv.getUint16(eocd + 10, true);
+      const cdSize = tv.getUint32(eocd + 12, true);
+      const cdOffset = tv.getUint32(eocd + 16, true);
+      const cdBuf = await file.slice(cdOffset, cdOffset + cdSize).arrayBuffer();
+      const cv = new DataView(cdBuf);
+      const dec = new TextDecoder();
+
+      const entries = [];
+      let pos = 0;
+      for (let i = 0; i < total && pos + 46 <= cdBuf.byteLength; i++) {
+        if (cv.getUint32(pos, true) !== 0x02014b50) break;
+        const method = cv.getUint16(pos + 10, true);
+        const compSize = cv.getUint32(pos + 20, true);
+        const nameLen = cv.getUint16(pos + 28, true);
+        const extraLen = cv.getUint16(pos + 30, true);
+        const commentLen = cv.getUint16(pos + 32, true);
+        const lhOff = cv.getUint32(pos + 42, true);
+        const name = dec.decode(new Uint8Array(cdBuf, pos + 46, nameLen));
+        pos += 46 + nameLen + extraLen + commentLen;
+        if (!name.startsWith('__MACOSX') && /\.(jpe?g|png|webp|gif|avif)$/i.test(name)) {
+          entries.push({ name, method, compSize, lhOff });
+        }
+      }
+      entries.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+
+      const urls = [];
+      for (const ent of entries) {
+        const lhBuf = await file.slice(ent.lhOff, ent.lhOff + 30).arrayBuffer();
+        const lv = new DataView(lhBuf);
+        const start = ent.lhOff + 30 + lv.getUint16(26, true) + lv.getUint16(28, true);
+        const rawSlice = file.slice(start, start + ent.compSize);
+        let blob;
+        if (ent.method === 0) {
+          blob = rawSlice;
+        } else if (ent.method === 8 && typeof DecompressionStream !== 'undefined') {
+          blob = await new Response(rawSlice.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();
+        } else {
+          throw new Error('Deflate decompression is not supported by this browser');
+        }
+        const u = URL.createObjectURL(blob);
+        localBlobUrls.push(u);
+        urls.push(u);
+      }
+
+      activeReader = {
+        title: file.name.replace(/\.(cbz|zip)$/i, ''),
+        sub: `Local File • ${urls.length} pages • ${(file.size / 1048576).toFixed(2)} MB`,
+        urls,
+        downloadUrl: null
+      };
+      singleIdx = 0;
+      openReaderUI();
+    } catch (err) {
+      alert(`Failed to open CBZ: ${err.message}`);
+      showLibrary();
+    }
+  });
+
+  $('filter-q').addEventListener('input', renderGrid);
+  $('filter-artist').addEventListener('change', renderGrid);
+  $('btn-refresh').addEventListener('click', loadLibrary);
+
+  loadLibrary();
+</script>
+</body>
+</html>
